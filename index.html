@@ -1,0 +1,2811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Companion Platform Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-dark: #4338CA;
+            --secondary: #10B981;
+            --secondary-dark: #059669;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --info: #3B82F6;
+            --dark: #1F2937;
+            --light: #F9FAFB;
+            --gray: #6B7280;
+            --gray-light: #E5E7EB;
+            --sidebar-bg: #1E293B;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #F3F4F6;
+            color: var(--dark);
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 250px;
+            background-color: var(--sidebar-bg);
+            color: white;
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            transition: var(--transition);
+        }
+        
+        .sidebar-header {
+            padding: 0 20px 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .logo-icon {
+            background-color: var(--primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .logo h1 {
+            font-size: 22px;
+            font-weight: 700;
+        }
+        
+        .nav-menu {
+            list-style: none;
+        }
+        
+        .nav-item {
+            margin-bottom: 5px;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-left: 4px solid transparent;
+            transition: var(--transition);
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: var(--primary);
+        }
+        
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+        }
+        
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 20px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #8B5CF6);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .user-details h4 {
+            font-size: 15px;
+            margin-bottom: 3px;
+        }
+        
+        .user-details p {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+            transition: var(--transition);
+        }
+        
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+        }
+        
+        .page-title h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .page-title p {
+            color: var(--gray);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            padding: 10px 15px 10px 40px;
+            border: 1px solid var(--gray-light);
+            border-radius: 8px;
+            width: 250px;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+        
+        .notifications {
+            position: relative;
+        }
+        
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--dark);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .notification-icon:hover {
+            background-color: var(--gray-light);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        /* Different Page Styles */
+        .dashboard-home {
+            --card-accent: #4F46E5;
+        }
+        
+        .campaigns-page {
+            --card-accent: #10B981;
+        }
+        
+        .agents-page {
+            --card-accent: #F59E0B;
+        }
+        
+        .analytics-page {
+            --card-accent: #8B5CF6;
+        }
+        
+        .customers-page {
+            --card-accent: #EC4899;
+        }
+        
+        .reports-page {
+            --card-accent: #3B82F6;
+        }
+        
+        .settings-page {
+            --card-accent: #6B7280;
+        }
+        
+        /* KPI Cards */
+        .kpi-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .kpi-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border-top: 4px solid var(--card-accent, var(--primary));
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .kpi-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            background-color: rgba(79, 70, 229, 0.1);
+            color: var(--card-accent, var(--primary));
+        }
+        
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .kpi-label {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .kpi-trend {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        
+        .trend-up { color: var(--secondary); }
+        .trend-down { color: var(--danger); }
+        
+        /* Dashboard Content */
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+        }
+        
+        .section-full {
+            grid-column: span 4;
+        }
+        
+        .section-half {
+            grid-column: span 2;
+        }
+        
+        .section-third {
+            grid-column: span 1;
+        }
+        
+        .dashboard-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            height: 100%;
+            border-top: 4px solid var(--card-accent, var(--primary));
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .card-subtitle {
+            font-size: 14px;
+            color: var(--gray);
+            margin-top: 5px;
+        }
+        
+        /* Page Content - Hidden by default */
+        .page-content {
+            display: none;
+        }
+        
+        .page-content.active {
+            display: block;
+        }
+        
+        /* Campaigns Page Specific */
+        .campaign-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .campaign-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border-top: 4px solid var(--card-accent);
+        }
+        
+        .campaign-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .campaign-status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .status-active { background-color: #D1FAE5; color: var(--secondary-dark); }
+        .status-paused { background-color: #FEF3C7; color: var(--warning); }
+        .status-draft { background-color: #E5E7EB; color: var(--gray); }
+        
+        /* Agents Page Specific */
+        .agent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .agent-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            text-align: center;
+            border-top: 4px solid var(--card-accent);
+        }
+        
+        .agent-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .agent-avatar-large {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--card-accent), #8B5CF6);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            margin: 0 auto 15px;
+        }
+        
+        /* Analytics Page Specific */
+        .analytics-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .chart-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            height: 100%;
+            border-top: 4px solid var(--card-accent);
+        }
+        
+        /* Customers Page Specific */
+        .customer-table-container {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th {
+            text-align: left;
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--gray-light);
+            color: var(--gray);
+            font-weight: 600;
+            font-size: 14px;
+            background-color: var(--light);
+        }
+        
+        .data-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--gray-light);
+        }
+        
+        .data-table tr:hover {
+            background-color: var(--light);
+        }
+        
+        /* Reports Page Specific */
+        .report-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .report-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border-top: 4px solid var(--card-accent);
+        }
+        
+        .report-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-20px);
+            transition: var(--transition);
+        }
+        
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+        
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--gray-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .modal-close:hover {
+            color: var(--dark);
+        }
+        
+        .modal-body {
+            padding: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--gray-light);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--card-accent, var(--primary));
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        /* Call Status Badges */
+        .call-status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .call-status-success { background-color: #D1FAE5; color: var(--secondary-dark); }
+        .call-status-missed { background-color: #FEE2E2; color: var(--danger); }
+        .call-status-active { background-color: #DBEAFE; color: var(--info); }
+        .call-status-failed { background-color: #FEF3C7; color: var(--warning); }
+        
+        /* Filter Panel */
+        .filter-panel {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+        
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .filter-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        /* Common Components */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background-color: var(--card-accent, var(--primary));
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: white;
+            color: var(--dark);
+            border: 1px solid var(--gray-light);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--light);
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        
+        /* Chart Containers */
+        .chart-container {
+            position: relative;
+            height: 250px;
+            margin-top: 15px;
+        }
+        
+        /* Live update animation */
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .live-update {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 70px;
+                overflow: visible;
+            }
+            
+            .sidebar-header .logo h1,
+            .sidebar .nav-text,
+            .sidebar-footer .user-details {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+            }
+            
+            .section-half, .section-third {
+                grid-column: span 4;
+            }
+            
+            .dashboard-content {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .analytics-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .kpi-section {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            .top-bar {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .search-box input {
+                width: 100%;
+            }
+            
+            .top-bar-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+        
+        /* Mobile menu toggle */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background-color: var(--primary);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: var(--shadow-lg);
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .menu-toggle {
+                display: flex;
+            }
+        }
+        
+        /* Switch Toggle */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--card-accent, var(--primary));
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        /* Call Statistics Section */
+        .call-stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .call-stat-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        
+        .call-stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .call-stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 0 auto 15px;
+        }
+        
+        .call-stat-success .call-stat-icon { background-color: #D1FAE5; color: var(--secondary-dark); }
+        .call-stat-missed .call-stat-icon { background-color: #FEE2E2; color: var(--danger); }
+        .call-stat-active .call-stat-icon { background-color: #DBEAFE; color: var(--info); }
+        .call-stat-failed .call-stat-icon { background-color: #FEF3C7; color: var(--warning); }
+    </style>
+</head>
+<body class="dashboard-home">
+    <!-- Mobile Menu Toggle -->
+    <div class="menu-toggle" id="menuToggle">
+        <i class="fas fa-bars"></i>
+    </div>
+    
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h1>AI Companion</h1>
+            </div>
+        </div>
+        
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="#dashboard" class="nav-link active" data-page="dashboard">
+                    <span class="nav-icon"><i class="fas fa-home"></i></span>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#campaigns" class="nav-link" data-page="campaigns">
+                    <span class="nav-icon"><i class="fas fa-bullhorn"></i></span>
+                    <span class="nav-text">Campaigns</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#agents" class="nav-link" data-page="agents">
+                    <span class="nav-icon"><i class="fas fa-robot"></i></span>
+                    <span class="nav-text">AI Agents</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#analytics" class="nav-link" data-page="analytics">
+                    <span class="nav-icon"><i class="fas fa-chart-line"></i></span>
+                    <span class="nav-text">Analytics</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#customers" class="nav-link" data-page="customers">
+                    <span class="nav-icon"><i class="fas fa-users"></i></span>
+                    <span class="nav-text">Customers</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#reports" class="nav-link" data-page="reports">
+                    <span class="nav-icon"><i class="fas fa-file-alt"></i></span>
+                    <span class="nav-text">Reports</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#settings" class="nav-link" data-page="settings">
+                    <span class="nav-icon"><i class="fas fa-cog"></i></span>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </li>
+        </ul>
+        
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">JM</div>
+                <div class="user-details">
+                    <h4>John Manager</h4>
+                    <p>Admin Account</p>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="page-title">
+                <h2 id="pageTitle">AI Companion Dashboard</h2>
+                <p id="pageSubtitle">Real-time visibility into AI agents, customer interactions, campaigns, and business performance.</p>
+            </div>
+            
+            <div class="top-bar-actions">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" placeholder="Search..." id="globalSearch">
+                </div>
+                
+                <div class="notifications" id="notificationBell">
+                    <div class="notification-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <span class="notification-badge">5</span>
+                </div>
+                
+                <div class="date-display">
+                    <span id="currentDate">Loading...</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Page Content: Dashboard -->
+        <div id="dashboard" class="page-content active">
+            <!-- KPI Cards -->
+            <div class="kpi-section">
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div>
+                            <div class="kpi-value" id="total-customers">1,847</div>
+                            <div class="kpi-label">Total Customers</div>
+                        </div>
+                        <div class="kpi-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-trend trend-up">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>12% from last week</span>
+                    </div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div>
+                            <div class="kpi-value" id="active-campaigns">24</div>
+                            <div class="kpi-label">Active Campaigns</div>
+                        </div>
+                        <div class="kpi-icon">
+                            <i class="fas fa-bullhorn"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-trend trend-up">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>3 new today</span>
+                    </div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div>
+                            <div class="kpi-value" id="ai-agents">18</div>
+                            <div class="kpi-label">AI Agents Active</div>
+                        </div>
+                        <div class="kpi-icon">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-trend trend-up">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>All systems operational</span>
+                    </div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div>
+                            <div class="kpi-value live-update" id="calls-today">347</div>
+                            <div class="kpi-label">Calls Today</div>
+                        </div>
+                        <div class="kpi-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                    </div>
+                    <div class="kpi-trend trend-up">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>42 in progress</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Call Statistics -->
+            <div class="dashboard-card section-full">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Call Statistics</div>
+                        <div class="card-subtitle">Today's call performance metrics</div>
+                    </div>
+                </div>
+                
+                <div class="call-stats-container">
+                    <div class="call-stat-card call-stat-success">
+                        <div class="call-stat-icon">
+                            <i class="fas fa-phone-volume"></i>
+                        </div>
+                        <div class="stat-value" id="successful-calls">248</div>
+                        <div class="stat-label">Successful Calls</div>
+                        <div class="kpi-trend trend-up">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>71% success rate</span>
+                        </div>
+                    </div>
+                    
+                    <div class="call-stat-card call-stat-missed">
+                        <div class="call-stat-icon">
+                            <i class="fas fa-phone-slash"></i>
+                        </div>
+                        <div class="stat-value" id="missed-calls">64</div>
+                        <div class="stat-label">Missed Calls</div>
+                        <div class="kpi-trend trend-down">
+                            <i class="fas fa-arrow-down"></i>
+                            <span>18% of total calls</span>
+                        </div>
+                    </div>
+                    
+                    <div class="call-stat-card call-stat-active">
+                        <div class="call-stat-icon">
+                            <i class="fas fa-phone-alt"></i>
+                        </div>
+                        <div class="stat-value" id="active-calls">12</div>
+                        <div class="stat-label">Active Calls</div>
+                        <div class="kpi-trend">
+                            <i class="fas fa-sync-alt"></i>
+                            <span>Live now</span>
+                        </div>
+                    </div>
+                    
+                    <div class="call-stat-card call-stat-failed">
+                        <div class="call-stat-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-value" id="failed-calls">23</div>
+                        <div class="stat-label">Failed Calls</div>
+                        <div class="kpi-trend trend-down">
+                            <i class="fas fa-arrow-down"></i>
+                            <span>7% of total calls</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <!-- Live Activity -->
+                <div class="dashboard-card section-half">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Live Activity</div>
+                            <div class="card-subtitle">Real-time monitoring of AI agent interactions</div>
+                        </div>
+                        <div class="status-active" style="background-color: #D1FAE5; color: var(--secondary-dark); padding: 4px 10px; border-radius: 20px; font-weight: 600; font-size: 12px;">LIVE</div>
+                    </div>
+                    
+                    <div class="live-activity-list">
+                        <div class="activity-item">
+                            <div style="display: flex; align-items: center; padding: 15px 0; border-bottom: 1px solid var(--gray-light);">
+                                <div style="width: 40px; height: 40px; border-radius: 10px; background-color: #E0E7FF; color: var(--primary); display: flex; align-items: center; justify-content: center; margin-right: 15px;">
+                                    <i class="fas fa-phone"></i>
+                                </div>
+                                <div style="flex-grow: 1;">
+                                    <div style="font-weight: 600; margin-bottom: 3px;">Rahul Sharma</div>
+                                    <div style="font-size: 14px; color: var(--gray);">Call with AI Agent: Nova • Duration: <span id="call-timer-1">04:32</span></div>
+                                </div>
+                                <div style="font-size: 24px;">😊</div>
+                                <div class="call-status-badge call-status-active">Active</div>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item">
+                            <div style="display: flex; align-items: center; padding: 15px 0; border-bottom: 1px solid var(--gray-light);">
+                                <div style="width: 40px; height: 40px; border-radius: 10px; background-color: #D1FAE5; color: var(--secondary); display: flex; align-items: center; justify-content: center; margin-right: 15px;">
+                                    <i class="fab fa-whatsapp"></i>
+                                </div>
+                                <div style="flex-grow: 1;">
+                                    <div style="font-weight: 600; margin-bottom: 3px;">Priya Patel</div>
+                                    <div style="font-size: 14px; color: var(--gray);">WhatsApp conversation with AI Agent: Atlas</div>
+                                </div>
+                                <div style="font-size: 24px;">😐</div>
+                                <div class="call-status-badge call-status-success">Success</div>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item">
+                            <div style="display: flex; align-items: center; padding: 15px 0; border-bottom: 1px solid var(--gray-light);">
+                                <div style="width: 40px; height: 40px; border-radius: 10px; background-color: #FEE2E2; color: var(--danger); display: flex; align-items: center; justify-content: center; margin-right: 15px;">
+                                    <i class="fas fa-phone-slash"></i>
+                                </div>
+                                <div style="flex-grow: 1;">
+                                    <div style="font-weight: 600; margin-bottom: 3px;">Sanjay Mehta</div>
+                                    <div style="font-size: 14px; color: var(--gray);">Missed call • AI Agent: Orion</div>
+                                </div>
+                                <div style="font-size: 24px;">😠</div>
+                                <div class="call-status-badge call-status-missed">Missed</div>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item">
+                            <div style="display: flex; align-items: center; padding: 15px 0;">
+                                <div style="width: 40px; height: 40px; border-radius: 10px; background-color: #D1FAE5; color: var(--secondary); display: flex; align-items: center; justify-content: center; margin-right: 15px;">
+                                    <i class="fas fa-phone"></i>
+                                </div>
+                                <div style="flex-grow: 1;">
+                                    <div style="font-weight: 600; margin-bottom: 3px;">Anjali Desai</div>
+                                    <div style="font-size: 14px; color: var(--gray);">Call with AI Agent: Zeus • Duration: 02:15</div>
+                                </div>
+                                <div style="font-size: 24px;">😊</div>
+                                <div class="call-status-badge call-status-success">Success</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- AI Agent Performance -->
+                <div class="dashboard-card section-half">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">AI Agent Performance</div>
+                            <div class="card-subtitle">Today's metrics for each AI companion</div>
+                        </div>
+                    </div>
+                    
+                    <div style="overflow-x: auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Agent Name</th>
+                                    <th>Status</th>
+                                    <th>Calls</th>
+                                    <th>Success Rate</th>
+                                    <th>Sentiment</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <div class="agent-avatar" style="width: 36px; height: 36px; border-radius: 50%; background-color: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">N</div>
+                                            <span>Nova</span>
+                                        </div>
+                                    </td>
+                                    <td><span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: var(--secondary); margin-right: 5px;"></span> Active</td>
+                                    <td>42</td>
+                                    <td>85%</td>
+                                    <td>8.2/10</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <div class="agent-avatar" style="width: 36px; height: 36px; border-radius: 50%; background-color: var(--secondary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">A</div>
+                                            <span>Atlas</span>
+                                        </div>
+                                    </td>
+                                    <td><span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: var(--secondary); margin-right: 5px;"></span> Active</td>
+                                    <td>38</td>
+                                    <td>79%</td>
+                                    <td>7.9/10</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <div class="agent-avatar" style="width: 36px; height: 36px; border-radius: 50%; background-color: var(--warning); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold;">O</div>
+                                            <span>Orion</span>
+                                        </div>
+                                    </td>
+                                    <td><span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background-color: var(--warning); margin-right: 5px;"></span> Idle</td>
+                                    <td>35</td>
+                                    <td>71%</td>
+                                    <td>7.1/10</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Campaign Performance -->
+                <div class="dashboard-card section-full">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Campaign Performance</div>
+                            <div class="card-subtitle">Active campaign metrics and ROI</div>
+                        </div>
+                        <button class="btn btn-primary" id="newCampaignBtn">
+                            <i class="fas fa-plus"></i>
+                            New Campaign
+                        </button>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="campaignChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Page Content: Campaigns -->
+        <div id="campaigns" class="page-content">
+            <div class="card-header" style="margin-bottom: 20px;">
+                <div>
+                    <div class="card-title">Campaign Management</div>
+                    <div class="card-subtitle">Create, monitor, and optimize your AI campaigns</div>
+                </div>
+                <button class="btn btn-primary" id="createCampaignBtn">
+                    <i class="fas fa-plus"></i>
+                    Create Campaign
+                </button>
+            </div>
+            
+            <!-- Filter Panel -->
+            <div class="filter-panel">
+                <div class="filter-header">
+                    <h4>Filter Campaigns</h4>
+                    <button class="btn btn-secondary btn-small" id="clearFiltersBtn">
+                        <i class="fas fa-times"></i>
+                        Clear Filters
+                    </button>
+                </div>
+                <div class="filter-options">
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="campaignStatusFilter">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="paused">Paused</option>
+                            <option value="draft">Draft</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Campaign Type</label>
+                        <select id="campaignTypeFilter">
+                            <option value="">All Types</option>
+                            <option value="real-estate">Real Estate</option>
+                            <option value="insurance">Insurance</option>
+                            <option value="financial">Financial</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date Range</label>
+                        <select id="dateRangeFilter">
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month" selected>This Month</option>
+                            <option value="quarter">This Quarter</option>
+                            <option value="year">This Year</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="campaign-grid" id="campaignGrid">
+                <!-- Campaign cards will be loaded here -->
+            </div>
+        </div>
+        
+        <!-- Page Content: AI Agents -->
+        <div id="agents" class="page-content">
+            <div class="card-header" style="margin-bottom: 20px;">
+                <div>
+                    <div class="card-title">AI Agent Management</div>
+                    <div class="card-subtitle">Monitor and configure your AI companions</div>
+                </div>
+                <button class="btn btn-primary" id="addAgentBtn">
+                    <i class="fas fa-plus"></i>
+                    Add Agent
+                </button>
+            </div>
+            
+            <div class="agent-grid" id="agentGrid">
+                <!-- Agent cards will be loaded here -->
+            </div>
+        </div>
+        
+        <!-- Page Content: Analytics -->
+        <div id="analytics" class="page-content">
+            <div class="card-header" style="margin-bottom: 20px;">
+                <div>
+                    <div class="card-title">Advanced Analytics</div>
+                    <div class="card-subtitle">Deep insights into AI performance and customer behavior</div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-secondary" id="dateRangeBtn">
+                        <i class="fas fa-calendar"></i>
+                        Last 30 Days
+                    </button>
+                    <button class="btn btn-primary" id="exportAnalyticsBtn">
+                        <i class="fas fa-download"></i>
+                        Export Data
+                    </button>
+                </div>
+            </div>
+            
+            <div class="analytics-container">
+                <div class="chart-card">
+                    <div class="card-title">Channel Performance</div>
+                    <div class="card-subtitle">Effectiveness across communication channels</div>
+                    <div class="chart-container">
+                        <canvas id="channelChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <div class="card-title">Sentiment Trends</div>
+                    <div class="card-subtitle">Customer sentiment over time</div>
+                    <div class="chart-container">
+                        <canvas id="sentimentChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <div class="card-title">Call Performance</div>
+                    <div class="card-subtitle">Call outcomes distribution</div>
+                    <div class="chart-container">
+                        <canvas id="callPerformanceChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <div class="card-title">Revenue Trends</div>
+                    <div class="card-subtitle">Daily revenue performance</div>
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Page Content: Customers -->
+        <div id="customers" class="page-content">
+            <div class="card-header" style="margin-bottom: 20px;">
+                <div>
+                    <div class="card-title">Customer Management</div>
+                    <div class="card-subtitle">Manage and analyze customer interactions</div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-secondary" id="filterCustomersBtn">
+                        <i class="fas fa-filter"></i>
+                        Filter
+                    </button>
+                    <button class="btn btn-primary" id="addCustomerBtn">
+                        <i class="fas fa-user-plus"></i>
+                        Add Customer
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Customer Filter Panel -->
+            <div class="filter-panel" id="customerFilterPanel" style="display: none;">
+                <div class="filter-header">
+                    <h4>Filter Customers</h4>
+                    <button class="btn btn-secondary btn-small" id="clearCustomerFiltersBtn">
+                        <i class="fas fa-times"></i>
+                        Clear Filters
+                    </button>
+                </div>
+                <div class="filter-options">
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="customerStatusFilter">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="pending">Pending</option>
+                            <option value="converted">Converted</option>
+                            <option value="lost">Lost</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Campaign</label>
+                        <select id="customerCampaignFilter">
+                            <option value="">All Campaigns</option>
+                            <option value="real-estate">Real Estate</option>
+                            <option value="insurance">Insurance</option>
+                            <option value="credit-card">Credit Card</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Contact</label>
+                        <select id="lastContactFilter">
+                            <option value="">Any Time</option>
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month">This Month</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="customer-table-container">
+                <table class="data-table" id="customerTable">
+                    <thead>
+                        <tr>
+                            <th>Customer Name</th>
+                            <th>Contact</th>
+                            <th>Last Interaction</th>
+                            <th>Status</th>
+                            <th>AI Agent</th>
+                            <th>Call Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customerTableBody">
+                        <!-- Customer rows will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Page Content: Reports -->
+        <div id="reports" class="page-content">
+            <div class="card-header" style="margin-bottom: 20px;">
+                <div>
+                    <div class="card-title">Reports & Exports</div>
+                    <div class="card-subtitle">Generate and download detailed reports</div>
+                </div>
+                <button class="btn btn-primary" id="generateReportBtn">
+                    <i class="fas fa-plus"></i>
+                    Generate Report
+                </button>
+            </div>
+            
+            <div class="report-cards" id="reportCards">
+                <!-- Report cards will be loaded here -->
+            </div>
+        </div>
+        
+        <!-- Page Content: Settings -->
+        <div id="settings" class="page-content">
+            <div class="card-header" style="margin-bottom: 20px;">
+                <div>
+                    <div class="card-title">Settings</div>
+                    <div class="card-subtitle">Configure your AI Companion Platform</div>
+                </div>
+            </div>
+            
+            <div class="dashboard-card">
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px;">
+                    <div>
+                        <h3 style="margin-bottom: 20px;">General Settings</h3>
+                        <div style="display: flex; flex-direction: column; gap: 15px;">
+                            <div class="form-group">
+                                <label>Company Name</label>
+                                <input type="text" id="companyName" value="AI Companion Platform">
+                            </div>
+                            <div class="form-group">
+                                <label>Default Timezone</label>
+                                <select id="timezone">
+                                    <option>IST - India Standard Time</option>
+                                    <option>EST - Eastern Standard Time</option>
+                                    <option>PST - Pacific Standard Time</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 style="margin-bottom: 20px;">Notification Preferences</h3>
+                        <div style="display: flex; flex-direction: column; gap: 15px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span>Email Notifications</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="emailNotifications" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span>Push Notifications</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="pushNotifications" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span>Low Balance Alerts</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="balanceAlerts" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--gray-light);">
+                    <button class="btn btn-primary" id="saveSettingsBtn">
+                        <i class="fas fa-save"></i>
+                        Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="createCampaignModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Create New Campaign</h3>
+                <button class="modal-close" id="closeCampaignModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Campaign Name</label>
+                    <input type="text" id="campaignName" placeholder="Enter campaign name">
+                </div>
+                <div class="form-group">
+                    <label>Campaign Type</label>
+                    <select id="campaignType">
+                        <option value="real-estate">Real Estate</option>
+                        <option value="insurance">Insurance</option>
+                        <option value="financial">Financial Services</option>
+                        <option value="telecom">Telecom</option>
+                        <option value="healthcare">Healthcare</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Target Audience</label>
+                    <input type="text" id="targetAudience" placeholder="e.g., Home buyers, Insurance customers">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="date" id="campaignStartDate">
+                    </div>
+                    <div class="form-group">
+                        <label>End Date</label>
+                        <input type="date" id="campaignEndDate">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Budget (₹)</label>
+                    <input type="number" id="campaignBudget" placeholder="Enter budget amount">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="campaignDescription" rows="3" placeholder="Describe the campaign objectives"></textarea>
+                </div>
+                <button class="btn btn-primary" id="saveCampaignBtn" style="width: 100%;">
+                    <i class="fas fa-save"></i>
+                    Create Campaign
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="addAgentModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Add New AI Agent</h3>
+                <button class="modal-close" id="closeAgentModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Agent Name</label>
+                    <input type="text" id="agentName" placeholder="Enter agent name">
+                </div>
+                <div class="form-group">
+                    <label>Specialization</label>
+                    <select id="agentSpecialization">
+                        <option value="real-estate">Real Estate</option>
+                        <option value="insurance">Insurance</option>
+                        <option value="financial">Financial Services</option>
+                        <option value="customer-support">Customer Support</option>
+                        <option value="sales">Sales</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Voice Type</label>
+                        <select id="agentVoice">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="neutral">Neutral</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Language</label>
+                        <select id="agentLanguage">
+                            <option value="english">English</option>
+                            <option value="hindi">Hindi</option>
+                            <option value="multiple">Multiple</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Max Concurrent Calls</label>
+                    <input type="number" id="maxCalls" value="10" min="1" max="50">
+                </div>
+                <div class="form-group">
+                    <label>Agent Description</label>
+                    <textarea id="agentDescription" rows="3" placeholder="Describe the agent's capabilities"></textarea>
+                </div>
+                <button class="btn btn-primary" id="saveAgentBtn" style="width: 100%;">
+                    <i class="fas fa-save"></i>
+                    Add Agent
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="addCustomerModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Add New Customer</h3>
+                <button class="modal-close" id="closeCustomerModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="customerName" placeholder="Enter customer name">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="customerPhone" placeholder="+91 9876543210">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="customerEmail" placeholder="customer@example.com">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Campaign</label>
+                        <select id="customerCampaign">
+                            <option value="real-estate">Real Estate</option>
+                            <option value="insurance">Insurance</option>
+                            <option value="credit-card">Credit Card</option>
+                            <option value="loan">Loan</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Source</label>
+                        <select id="customerSource">
+                            <option value="website">Website</option>
+                            <option value="referral">Referral</option>
+                            <option value="social-media">Social Media</option>
+                            <option value="cold-call">Cold Call</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="customerNotes" rows="3" placeholder="Additional notes about the customer"></textarea>
+                </div>
+                <button class="btn btn-primary" id="saveCustomerBtn" style="width: 100%;">
+                    <i class="fas fa-save"></i>
+                    Add Customer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="generateReportModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Generate Report</h3>
+                <button class="modal-close" id="closeReportModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Report Type</label>
+                    <select id="reportType">
+                        <option value="performance">AI Agent Performance</option>
+                        <option value="campaign">Campaign Analytics</option>
+                        <option value="customer">Customer Insights</option>
+                        <option value="revenue">Revenue Report</option>
+                        <option value="call">Call Analytics</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="date" id="reportStartDate">
+                    </div>
+                    <div class="form-group">
+                        <label>End Date</label>
+                        <input type="date" id="reportEndDate">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Format</label>
+                    <select id="reportFormat">
+                        <option value="pdf">PDF</option>
+                        <option value="csv">CSV</option>
+                        <option value="excel">Excel</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Include Charts</label>
+                    <label class="switch">
+                        <input type="checkbox" id="includeCharts" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <button class="btn btn-primary" id="generateReportConfirmBtn" style="width: 100%;">
+                    <i class="fas fa-download"></i>
+                    Generate & Download Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let campaigns = [
+            { id: 1, name: "Real Estate Leads", type: "real-estate", status: "active", leads: 1245, converted: 164, roi: 42, revenue: 84000, description: "Targeting potential home buyers in metro cities" },
+            { id: 2, name: "Insurance Cross-sell", type: "insurance", status: "active", leads: 892, converted: 98, roi: 38, revenue: 52000, description: "Upsell insurance products to existing customers" },
+            { id: 3, name: "Credit Card Upgrade", type: "financial", status: "paused", leads: 542, converted: 45, roi: 18, revenue: 31000, description: "Offer premium credit cards to eligible customers" },
+            { id: 4, name: "Personal Loans", type: "financial", status: "active", leads: 723, converted: 87, roi: 32, revenue: 61000, description: "AI-driven loan qualification and approval process" },
+            { id: 5, name: "Health Insurance", type: "insurance", status: "draft", leads: 0, converted: 0, roi: 0, revenue: 0, description: "New health insurance campaign (planning phase)" }
+        ];
+
+        let agents = [
+            { id: 1, name: "Nova", specialization: "real-estate", status: "active", callsToday: 42, successRate: 85, sentiment: 8.2 },
+            { id: 2, name: "Atlas", specialization: "insurance", status: "active", callsToday: 38, successRate: 79, sentiment: 7.9 },
+            { id: 3, name: "Orion", specialization: "financial", status: "idle", callsToday: 35, successRate: 71, sentiment: 7.1 },
+            { id: 4, name: "Zeus", specialization: "sales", status: "offline", callsToday: 28, successRate: 68, sentiment: 7.5 }
+        ];
+
+        let customers = [
+            { id: 1, name: "Rahul Sharma", contact: "+91 9876543210", lastInteraction: "Today, 10:24 AM", status: "active", agent: "Nova", callStatus: "active", campaign: "real-estate", sentiment: "😊" },
+            { id: 2, name: "Priya Patel", contact: "priya@email.com", lastInteraction: "Today, 09:45 AM", status: "follow-up", agent: "Atlas", callStatus: "success", campaign: "insurance", sentiment: "😐" },
+            { id: 3, name: "Sanjay Mehta", contact: "+91 9876543211", lastInteraction: "Today, 11:15 AM", status: "issue", agent: "Orion", callStatus: "missed", campaign: "credit-card", sentiment: "😠" },
+            { id: 4, name: "Anjali Desai", contact: "+91 9876543212", lastInteraction: "Today, 08:30 AM", status: "converted", agent: "Zeus", callStatus: "success", campaign: "loan", sentiment: "😊" },
+            { id: 5, name: "Rohit Kumar", contact: "rohit@email.com", lastInteraction: "Yesterday, 04:20 PM", status: "active", agent: "Nova", callStatus: "failed", campaign: "real-estate", sentiment: "😐" }
+        ];
+
+        let callStats = {
+            successful: 248,
+            missed: 64,
+            active: 12,
+            failed: 23,
+            total: 347
+        };
+
+        // Initialize Charts and Application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current date
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', options);
+            
+            // Set default dates in modals
+            const today = new Date().toISOString().split('T')[0];
+            const nextWeek = new Date();
+            nextWeek.setDate(nextWeek.getDate() + 7);
+            const nextWeekStr = nextWeek.toISOString().split('T')[0];
+            
+            document.getElementById('campaignStartDate').value = today;
+            document.getElementById('campaignEndDate').value = nextWeekStr;
+            document.getElementById('reportStartDate').value = new Date(new Date().setDate(new Date().getDate() - 30)).toISOString().split('T')[0];
+            document.getElementById('reportEndDate').value = today;
+            
+            // Initialize Charts
+            initCharts();
+            
+            // Initialize page navigation
+            initNavigation();
+            
+            // Initialize button functionality
+            initButtons();
+            
+            // Load initial data
+            loadCampaigns();
+            loadAgents();
+            loadCustomers();
+            loadReports();
+            
+            // Simulate live updates
+            simulateLiveUpdates();
+        });
+        
+        // Initialize Charts
+        function initCharts() {
+            // Campaign Chart
+            const campaignCtx = document.getElementById('campaignChart').getContext('2d');
+            new Chart(campaignCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Real Estate', 'Insurance', 'Credit Card', 'Loan', 'Investment'],
+                    datasets: [{
+                        label: 'Leads',
+                        data: [1245, 892, 542, 723, 387],
+                        backgroundColor: '#4F46E5',
+                        borderRadius: 6
+                    }, {
+                        label: 'Conversions',
+                        data: [164, 98, 45, 87, 28],
+                        backgroundColor: '#10B981',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top' } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: value => value.toLocaleString() } }
+                    }
+                }
+            });
+            
+            // Channel Chart
+            const channelCtx = document.getElementById('channelChart').getContext('2d');
+            new Chart(channelCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Calls', 'WhatsApp', 'Email', 'SMS'],
+                    datasets: [{
+                        data: [35, 45, 15, 5],
+                        backgroundColor: ['#4F46E5', '#10B981', '#F59E0B', '#8B5CF6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+            
+            // Sentiment Chart
+            const sentimentCtx = document.getElementById('sentimentChart').getContext('2d');
+            new Chart(sentimentCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Positive',
+                        data: [65, 68, 70, 72, 68, 65, 70],
+                        borderColor: '#10B981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }, {
+                        label: 'Negative',
+                        data: [10, 8, 7, 5, 8, 10, 6],
+                        borderColor: '#EF4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top' } }
+                }
+            });
+            
+            // Call Performance Chart
+            const callPerformanceCtx = document.getElementById('callPerformanceChart').getContext('2d');
+            new Chart(callPerformanceCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Successful', 'Missed', 'Active', 'Failed'],
+                    datasets: [{
+                        data: [248, 64, 12, 23],
+                        backgroundColor: ['#10B981', '#EF4444', '#3B82F6', '#F59E0B'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+            
+            // Revenue Chart
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15'],
+                    datasets: [{
+                        label: 'Revenue (₹)',
+                        data: [45000, 52000, 48000, 61000, 55000, 72000, 68000, 84000, 79000, 92000, 88000, 95000, 91000, 98000, 102000],
+                        borderColor: '#8B5CF6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+        
+        // Navigation functionality
+        function initNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pageContents = document.querySelectorAll('.page-content');
+            const menuToggle = document.getElementById('menuToggle');
+            const sidebar = document.getElementById('sidebar');
+            
+            // Menu toggle for mobile
+            menuToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('active');
+            });
+            
+            // Navigation click handler
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Get page ID from data attribute
+                    const pageId = this.getAttribute('data-page');
+                    
+                    // Update active nav link
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show selected page
+                    pageContents.forEach(page => page.classList.remove('active'));
+                    document.getElementById(pageId).classList.add('active');
+                    
+                    // Update page title
+                    updatePageTitle(pageId);
+                    
+                    // Update body class for different color schemes
+                    updatePageTheme(pageId);
+                    
+                    // Close sidebar on mobile after selection
+                    if (window.innerWidth <= 768) {
+                        sidebar.classList.remove('active');
+                    }
+                });
+            });
+        }
+        
+        // Initialize button functionality
+        function initButtons() {
+            // Campaign buttons
+            document.getElementById('newCampaignBtn').addEventListener('click', () => openModal('createCampaignModal'));
+            document.getElementById('createCampaignBtn').addEventListener('click', () => openModal('createCampaignModal'));
+            document.getElementById('closeCampaignModal').addEventListener('click', () => closeModal('createCampaignModal'));
+            document.getElementById('saveCampaignBtn').addEventListener('click', saveCampaign);
+            
+            // Agent buttons
+            document.getElementById('addAgentBtn').addEventListener('click', () => openModal('addAgentModal'));
+            document.getElementById('closeAgentModal').addEventListener('click', () => closeModal('addAgentModal'));
+            document.getElementById('saveAgentBtn').addEventListener('click', saveAgent);
+            
+            // Customer buttons
+            document.getElementById('addCustomerBtn').addEventListener('click', () => openModal('addCustomerModal'));
+            document.getElementById('filterCustomersBtn').addEventListener('click', toggleCustomerFilter);
+            document.getElementById('closeCustomerModal').addEventListener('click', () => closeModal('addCustomerModal'));
+            document.getElementById('saveCustomerBtn').addEventListener('click', saveCustomer);
+            document.getElementById('clearCustomerFiltersBtn').addEventListener('click', clearCustomerFilters);
+            
+            // Report buttons
+            document.getElementById('generateReportBtn').addEventListener('click', () => openModal('generateReportModal'));
+            document.getElementById('closeReportModal').addEventListener('click', () => closeModal('generateReportModal'));
+            document.getElementById('generateReportConfirmBtn').addEventListener('click', generateReport);
+            document.getElementById('exportAnalyticsBtn').addEventListener('click', exportAnalyticsData);
+            
+            // Settings button
+            document.getElementById('saveSettingsBtn').addEventListener('click', saveSettings);
+            
+            // Filter buttons
+            document.getElementById('clearFiltersBtn').addEventListener('click', clearCampaignFilters);
+            document.getElementById('campaignStatusFilter').addEventListener('change', filterCampaigns);
+            document.getElementById('campaignTypeFilter').addEventListener('change', filterCampaigns);
+            document.getElementById('dateRangeFilter').addEventListener('change', filterCampaigns);
+            
+            // Customer filter
+            document.getElementById('customerStatusFilter').addEventListener('change', filterCustomers);
+            document.getElementById('customerCampaignFilter').addEventListener('change', filterCustomers);
+            document.getElementById('lastContactFilter').addEventListener('change', filterCustomers);
+            
+            // Global search
+            document.getElementById('globalSearch').addEventListener('input', performGlobalSearch);
+            
+            // Notification bell
+            document.getElementById('notificationBell').addEventListener('click', showNotifications);
+            
+            // Close modals when clicking outside
+            document.querySelectorAll('.modal-overlay').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeModal(this.id);
+                    }
+                });
+            });
+        }
+        
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+        
+        // Update page title based on selected page
+        function updatePageTitle(pageId) {
+            const titles = {
+                dashboard: { title: 'AI Companion Dashboard', subtitle: 'Real-time visibility into AI agents, customer interactions, campaigns, and business performance.' },
+                campaigns: { title: 'Campaign Management', subtitle: 'Create, monitor, and optimize your AI campaigns' },
+                agents: { title: 'AI Agent Management', subtitle: 'Monitor and configure your AI companions' },
+                analytics: { title: 'Advanced Analytics', subtitle: 'Deep insights into AI performance and customer behavior' },
+                customers: { title: 'Customer Management', subtitle: 'Manage and analyze customer interactions' },
+                reports: { title: 'Reports & Exports', subtitle: 'Generate and download detailed reports' },
+                settings: { title: 'Settings', subtitle: 'Configure your AI Companion Platform' }
+            };
+            
+            const pageTitle = document.getElementById('pageTitle');
+            const pageSubtitle = document.getElementById('pageSubtitle');
+            
+            if (titles[pageId]) {
+                pageTitle.textContent = titles[pageId].title;
+                pageSubtitle.textContent = titles[pageId].subtitle;
+            }
+        }
+        
+        // Update page theme (color scheme)
+        function updatePageTheme(pageId) {
+            const body = document.body;
+            
+            // Remove all page classes
+            body.classList.remove('dashboard-home', 'campaigns-page', 'agents-page', 'analytics-page', 'customers-page', 'reports-page', 'settings-page');
+            
+            // Add current page class
+            body.classList.add(`${pageId}-page`);
+            
+            // Update CSS variable for card accent color
+            const accentColors = {
+                dashboard: '#4F46E5',
+                campaigns: '#10B981',
+                agents: '#F59E0B',
+                analytics: '#8B5CF6',
+                customers: '#EC4899',
+                reports: '#3B82F6',
+                settings: '#6B7280'
+            };
+            
+            document.documentElement.style.setProperty('--card-accent', accentColors[pageId] || '#4F46E5');
+        }
+        
+        // Load campaigns into grid
+        function loadCampaigns() {
+            const campaignGrid = document.getElementById('campaignGrid');
+            campaignGrid.innerHTML = '';
+            
+            campaigns.forEach(campaign => {
+                const statusClass = campaign.status === 'active' ? 'status-active' : 
+                                   campaign.status === 'paused' ? 'status-paused' : 'status-draft';
+                const statusText = campaign.status === 'active' ? 'Active' : 
+                                  campaign.status === 'paused' ? 'Paused' : 'Draft';
+                
+                const campaignCard = document.createElement('div');
+                campaignCard.className = 'campaign-card';
+                campaignCard.innerHTML = `
+                    <div class="campaign-status ${statusClass}">${statusText}</div>
+                    <h3 style="margin-bottom: 10px;">${campaign.name}</h3>
+                    <p style="color: var(--gray); margin-bottom: 20px; font-size: 14px;">${campaign.description}</p>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 20px;">
+                        <div>
+                            <div style="font-size: 24px; font-weight: 700;">${campaign.leads.toLocaleString()}</div>
+                            <div style="font-size: 12px; color: var(--gray);">Leads</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 24px; font-weight: 700;">${campaign.converted}</div>
+                            <div style="font-size: 12px; color: var(--gray);">Converted</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 24px; font-weight: 700;">${campaign.roi}%</div>
+                            <div style="font-size: 12px; color: var(--gray);">ROI</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 24px; font-weight: 700;">₹${campaign.revenue.toLocaleString()}</div>
+                            <div style="font-size: 12px; color: var(--gray);">Revenue</div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary" onclick="viewCampaignAnalytics(${campaign.id})" style="flex: 1;">
+                            <i class="fas fa-chart-line"></i>
+                            View Analytics
+                        </button>
+                        <button class="btn btn-secondary" onclick="editCampaign(${campaign.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                `;
+                campaignGrid.appendChild(campaignCard);
+            });
+        }
+        
+        // Load agents into grid
+        function loadAgents() {
+            const agentGrid = document.getElementById('agentGrid');
+            agentGrid.innerHTML = '';
+            
+            agents.forEach(agent => {
+                const statusColor = agent.status === 'active' ? 'var(--secondary)' : 
+                                   agent.status === 'idle' ? 'var(--warning)' : 'var(--gray)';
+                const statusText = agent.status === 'active' ? 'Active' : 
+                                  agent.status === 'idle' ? 'Idle' : 'Offline';
+                
+                const agentCard = document.createElement('div');
+                agentCard.className = 'agent-card';
+                agentCard.innerHTML = `
+                    <div class="agent-avatar-large">${agent.name.charAt(0)}</div>
+                    <h3 style="margin-bottom: 5px;">${agent.name}</h3>
+                    <p style="color: var(--gray); margin-bottom: 20px; font-size: 14px;">${agent.specialization.charAt(0).toUpperCase() + agent.specialization.slice(1)} Specialist</p>
+                    
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                        <div>
+                            <div style="font-size: 12px; color: var(--gray);">Status</div>
+                            <div style="font-weight: 600; color: ${statusColor};">${statusText}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 12px; color: var(--gray);">Calls Today</div>
+                            <div style="font-weight: 600;">${agent.callsToday}</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 12px; color: var(--gray);">Success Rate</div>
+                            <div style="font-weight: 600;">${agent.successRate}%</div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary" onclick="configureAgent(${agent.id})" style="flex: 1;">
+                            <i class="fas fa-cog"></i>
+                            Configure
+                        </button>
+                        <button class="btn btn-secondary" onclick="toggleAgentStatus(${agent.id})">
+                            <i class="fas fa-power-off"></i>
+                        </button>
+                    </div>
+                `;
+                agentGrid.appendChild(agentCard);
+            });
+        }
+        
+        // Load customers into table
+        function loadCustomers() {
+            const customerTableBody = document.getElementById('customerTableBody');
+            customerTableBody.innerHTML = '';
+            
+            customers.forEach(customer => {
+                const statusClass = customer.status === 'active' ? 'call-status-success' :
+                                   customer.status === 'follow-up' ? 'call-status-active' :
+                                   customer.status === 'converted' ? 'call-status-success' :
+                                   'call-status-missed';
+                const statusText = customer.status.charAt(0).toUpperCase() + customer.status.slice(1);
+                
+                const callStatusClass = customer.callStatus === 'success' ? 'call-status-success' :
+                                       customer.callStatus === 'missed' ? 'call-status-missed' :
+                                       customer.callStatus === 'active' ? 'call-status-active' :
+                                       'call-status-failed';
+                const callStatusText = customer.callStatus.charAt(0).toUpperCase() + customer.callStatus.slice(1);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 36px; height: 36px; border-radius: 50%; background-color: #E0E7FF; color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                                ${customer.name.split(' ').map(n => n[0]).join('')}
+                            </div>
+                            <div>
+                                <div style="font-weight: 600;">${customer.name}</div>
+                                <div style="font-size: 12px; color: var(--gray);">${customer.campaign.charAt(0).toUpperCase() + customer.campaign.slice(1)} Lead</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${customer.contact}</td>
+                    <td>${customer.lastInteraction}</td>
+                    <td><span class="call-status-badge ${statusClass}">${statusText}</span></td>
+                    <td>${customer.agent}</td>
+                    <td><span class="call-status-badge ${callStatusClass}">${callStatusText}</span></td>
+                    <td>
+                        <div style="display: flex; gap: 5px;">
+                            <button class="btn btn-secondary btn-small" onclick="viewCustomer(${customer.id})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-secondary btn-small" onclick="callCustomer(${customer.id})">
+                                <i class="fas fa-phone"></i>
+                            </button>
+                            <button class="btn btn-secondary btn-small" onclick="editCustomer(${customer.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                customerTableBody.appendChild(row);
+            });
+        }
+        
+        // Load reports
+        function loadReports() {
+            const reportCards = document.getElementById('reportCards');
+            reportCards.innerHTML = '';
+            
+            const reports = [
+                { type: 'pdf', title: 'Daily Performance Report', description: 'AI agent performance, calls, conversions', lastGenerated: 'Today, 8:00 AM' },
+                { type: 'csv', title: 'Campaign Analytics', description: 'ROI, conversions, lead sources', lastGenerated: 'Yesterday, 6:00 PM' },
+                { type: 'excel', title: 'Customer Insights', description: 'Sentiment, preferences, contact patterns', lastGenerated: '2 days ago' },
+                { type: 'chart', title: 'Revenue Report', description: 'Daily, weekly, monthly revenue trends', lastGenerated: 'Week ago' }
+            ];
+            
+            const iconColors = {
+                pdf: '#4F46E5',
+                csv: '#10B981',
+                excel: '#F59E0B',
+                chart: '#8B5CF6'
+            };
+            
+            reports.forEach(report => {
+                const reportCard = document.createElement('div');
+                reportCard.className = 'report-card';
+                reportCard.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                        <div style="width: 50px; height: 50px; border-radius: 10px; background-color: ${iconColors[report.type] || '#E0E7FF'}; color: white; display: flex; align-items: center; justify-content: center; font-size: 22px;">
+                            <i class="fas fa-file-${report.type === 'chart' ? 'chart-bar' : report.type}"></i>
+                        </div>
+                        <div>
+                            <h3 style="margin-bottom: 5px;">${report.title}</h3>
+                            <p style="color: var(--gray); font-size: 14px;">${report.description}</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-size: 12px; color: var(--gray);">Last Generated</div>
+                            <div style="font-weight: 600;">${report.lastGenerated}</div>
+                        </div>
+                        <button class="btn btn-primary" onclick="downloadReport('${report.type}', '${report.title}')">
+                            <i class="fas fa-download"></i>
+                            Download
+                        </button>
+                    </div>
+                `;
+                reportCards.appendChild(reportCard);
+            });
+        }
+        
+        // Save new campaign
+        function saveCampaign() {
+            const name = document.getElementById('campaignName').value;
+            const type = document.getElementById('campaignType').value;
+            const audience = document.getElementById('targetAudience').value;
+            const startDate = document.getElementById('campaignStartDate').value;
+            const endDate = document.getElementById('campaignEndDate').value;
+            const budget = document.getElementById('campaignBudget').value;
+            const description = document.getElementById('campaignDescription').value;
+            
+            if (!name || !type || !audience) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            const newCampaign = {
+                id: campaigns.length + 1,
+                name: name,
+                type: type,
+                status: 'draft',
+                leads: 0,
+                converted: 0,
+                roi: 0,
+                revenue: 0,
+                description: description || 'New campaign',
+                audience: audience,
+                startDate: startDate,
+                endDate: endDate,
+                budget: budget
+            };
+            
+            campaigns.push(newCampaign);
+            loadCampaigns();
+            closeModal('createCampaignModal');
+            
+            // Reset form
+            document.getElementById('campaignName').value = '';
+            document.getElementById('targetAudience').value = '';
+            document.getElementById('campaignBudget').value = '';
+            document.getElementById('campaignDescription').value = '';
+            
+            // Show success message
+            showNotification('Campaign created successfully!', 'success');
+            
+            // Update campaign count
+            updateKPICount('active-campaigns', parseInt(document.getElementById('active-campaigns').textContent) + 1);
+        }
+        
+        // Save new agent
+        function saveAgent() {
+            const name = document.getElementById('agentName').value;
+            const specialization = document.getElementById('agentSpecialization').value;
+            const voice = document.getElementById('agentVoice').value;
+            const language = document.getElementById('agentLanguage').value;
+            const maxCalls = document.getElementById('maxCalls').value;
+            const description = document.getElementById('agentDescription').value;
+            
+            if (!name || !specialization) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            const newAgent = {
+                id: agents.length + 1,
+                name: name,
+                specialization: specialization,
+                status: 'active',
+                callsToday: 0,
+                successRate: 0,
+                sentiment: 0,
+                voice: voice,
+                language: language,
+                maxCalls: maxCalls,
+                description: description
+            };
+            
+            agents.push(newAgent);
+            loadAgents();
+            closeModal('addAgentModal');
+            
+            // Reset form
+            document.getElementById('agentName').value = '';
+            document.getElementById('agentDescription').value = '';
+            
+            // Show success message
+            showNotification('AI Agent added successfully!', 'success');
+            
+            // Update agent count
+            updateKPICount('ai-agents', parseInt(document.getElementById('ai-agents').textContent) + 1);
+        }
+        
+        // Save new customer
+        function saveCustomer() {
+            const name = document.getElementById('customerName').value;
+            const phone = document.getElementById('customerPhone').value;
+            const email = document.getElementById('customerEmail').value;
+            const campaign = document.getElementById('customerCampaign').value;
+            const source = document.getElementById('customerSource').value;
+            const notes = document.getElementById('customerNotes').value;
+            
+            if (!name || (!phone && !email)) {
+                alert('Please fill in at least name and one contact method');
+                return;
+            }
+            
+            const newCustomer = {
+                id: customers.length + 1,
+                name: name,
+                contact: phone || email,
+                lastInteraction: 'Just now',
+                status: 'active',
+                agent: agents.length > 0 ? agents[0].name : 'Nova',
+                callStatus: 'pending',
+                campaign: campaign,
+                source: source,
+                notes: notes,
+                sentiment: '😐'
+            };
+            
+            customers.push(newCustomer);
+            loadCustomers();
+            closeModal('addCustomerModal');
+            
+            // Reset form
+            document.getElementById('customerName').value = '';
+            document.getElementById('customerPhone').value = '';
+            document.getElementById('customerEmail').value = '';
+            document.getElementById('customerNotes').value = '';
+            
+            // Show success message
+            showNotification('Customer added successfully!', 'success');
+            
+            // Update customer count
+            updateKPICount('total-customers', parseInt(document.getElementById('total-customers').textContent) + 1);
+        }
+        
+        // Generate report
+        function generateReport() {
+            const reportType = document.getElementById('reportType').value;
+            const startDate = document.getElementById('reportStartDate').value;
+            const endDate = document.getElementById('reportEndDate').value;
+            const format = document.getElementById('reportFormat').value;
+            const includeCharts = document.getElementById('includeCharts').checked;
+            
+            // In a real application, this would generate an actual report file
+            // For demo, we'll simulate report generation
+            
+            const reportName = `${reportType.charAt(0).toUpperCase() + reportType.slice(1)}_Report_${new Date().toISOString().split('T')[0]}.${format}`;
+            
+            // Simulate report generation delay
+            showNotification(`Generating ${reportName}...`, 'info');
+            
+            setTimeout(() => {
+                // Create a fake download
+                const element = document.createElement('a');
+                element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(`AI Companion Platform Report\n\nReport Type: ${reportType}\nDate Range: ${startDate} to ${endDate}\nGenerated: ${new Date().toLocaleString()}\n\nThis is a demo report. In a real application, this would contain actual data.`));
+                element.setAttribute('download', reportName);
+                element.style.display = 'none';
+                document.body.appendChild(element);
+                element.click();
+                document.body.removeChild(element);
+                
+                closeModal('generateReportModal');
+                showNotification(`Report "${reportName}" downloaded successfully!`, 'success');
+            }, 1500);
+        }
+        
+        // Export analytics data
+        function exportAnalyticsData() {
+            // Create CSV data
+            let csvContent = "data:text/csv;charset=utf-8,";
+            
+            // Add headers
+            csvContent += "Metric,Value\n";
+            csvContent += `Successful Calls,${callStats.successful}\n`;
+            csvContent += `Missed Calls,${callStats.missed}\n`;
+            csvContent += `Active Calls,${callStats.active}\n`;
+            csvContent += `Failed Calls,${callStats.failed}\n`;
+            csvContent += `Total Calls,${callStats.total}\n`;
+            
+            // Create download link
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `analytics_data_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification('Analytics data exported successfully!', 'success');
+        }
+        
+        // Save settings
+        function saveSettings() {
+            const companyName = document.getElementById('companyName').value;
+            const timezone = document.getElementById('timezone').value;
+            const emailNotifications = document.getElementById('emailNotifications').checked;
+            const pushNotifications = document.getElementById('pushNotifications').checked;
+            const balanceAlerts = document.getElementById('balanceAlerts').checked;
+            
+            // In a real application, this would save to a backend
+            // For demo, we'll just show a notification
+            
+            showNotification('Settings saved successfully!', 'success');
+            
+            // Update company name in UI if needed
+            const logo = document.querySelector('.logo h1');
+            if (logo && companyName !== 'AI Companion Platform') {
+                logo.textContent = companyName;
+            }
+        }
+        
+        // Filter campaigns
+        function filterCampaigns() {
+            const statusFilter = document.getElementById('campaignStatusFilter').value;
+            const typeFilter = document.getElementById('campaignTypeFilter').value;
+            const dateFilter = document.getElementById('dateRangeFilter').value;
+            
+            // In a real application, this would filter the actual data
+            // For demo, we'll just show a notification
+            showNotification(`Filtering campaigns: Status=${statusFilter || 'All'}, Type=${typeFilter || 'All'}, Date Range=${dateFilter}`, 'info');
+        }
+        
+        function clearCampaignFilters() {
+            document.getElementById('campaignStatusFilter').value = '';
+            document.getElementById('campaignTypeFilter').value = '';
+            document.getElementById('dateRangeFilter').value = 'month';
+            showNotification('Filters cleared', 'info');
+        }
+        
+        // Filter customers
+        function filterCustomers() {
+            const statusFilter = document.getElementById('customerStatusFilter').value;
+            const campaignFilter = document.getElementById('customerCampaignFilter').value;
+            const lastContactFilter = document.getElementById('lastContactFilter').value;
+            
+            // In a real application, this would filter the actual data
+            // For demo, we'll just show a notification
+            showNotification(`Filtering customers: Status=${statusFilter || 'All'}, Campaign=${campaignFilter || 'All'}, Last Contact=${lastContactFilter || 'Any'}`, 'info');
+        }
+        
+        function clearCustomerFilters() {
+            document.getElementById('customerStatusFilter').value = '';
+            document.getElementById('customerCampaignFilter').value = '';
+            document.getElementById('lastContactFilter').value = '';
+            showNotification('Customer filters cleared', 'info');
+        }
+        
+        // Toggle customer filter panel
+        function toggleCustomerFilter() {
+            const panel = document.getElementById('customerFilterPanel');
+            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        }
+        
+        // Global search
+        function performGlobalSearch() {
+            const searchTerm = document.getElementById('globalSearch').value.toLowerCase();
+            if (searchTerm.length > 2) {
+                showNotification(`Searching for: ${searchTerm}`, 'info');
+                // In a real application, this would search across all data
+            }
+        }
+        
+        // Show notifications
+        function showNotifications() {
+            const notifications = [
+                "New campaign 'Real Estate Leads' has 12 pending follow-ups",
+                "3 calls with negative sentiment in the last hour",
+                "Campaign 'Credit Card Upgrade' paused due to low conversion",
+                "WhatsApp API balance is below threshold",
+                "Agent 'Nova' has achieved 85% success rate today"
+            ];
+            
+            alert("Notifications:\n\n" + notifications.join("\n• "));
+            
+            // Clear notification badge
+            document.querySelector('.notification-badge').textContent = '0';
+        }
+        
+        // Simulate live updates for dashboard
+        function simulateLiveUpdates() {
+            // Update call timers
+            let timer1 = 272; // 4:32 in seconds
+            let timer2 = 75; // 1:15 in seconds
+            
+            setInterval(() => {
+                // Update timers
+                timer1++;
+                timer2++;
+                
+                const timer1Element = document.getElementById('call-timer-1');
+                const timer2Element = document.getElementById('call-timer-2');
+                
+                if (timer1Element) {
+                    timer1Element.textContent = 
+                        `${Math.floor(timer1 / 60).toString().padStart(2, '0')}:${(timer1 % 60).toString().padStart(2, '0')}`;
+                }
+                
+                if (timer2Element) {
+                    timer2Element.textContent = 
+                        `${Math.floor(timer2 / 60).toString().padStart(2, '0')}:${(timer2 % 60).toString().padStart(2, '0')}`;
+                }
+                
+                // Randomly update call statistics
+                if (Math.random() > 0.7) {
+                    // Update successful calls
+                    if (Math.random() > 0.5) {
+                        callStats.successful += Math.floor(Math.random() * 3) + 1;
+                        document.getElementById('successful-calls').textContent = callStats.successful;
+                        document.getElementById('successful-calls').classList.add('live-update');
+                        setTimeout(() => document.getElementById('successful-calls').classList.remove('live-update'), 1000);
+                    }
+                    
+                    // Update missed calls
+                    if (Math.random() > 0.8) {
+                        callStats.missed += Math.floor(Math.random() * 2) + 1;
+                        document.getElementById('missed-calls').textContent = callStats.missed;
+                        document.getElementById('missed-calls').classList.add('live-update');
+                        setTimeout(() => document.getElementById('missed-calls').classList.remove('live-update'), 1000);
+                    }
+                    
+                    // Update active calls (randomly change between 8-15)
+                    callStats.active = Math.floor(Math.random() * 8) + 8;
+                    document.getElementById('active-calls').textContent = callStats.active;
+                    
+                    // Update total calls
+                    callStats.total = callStats.successful + callStats.missed + callStats.failed + callStats.active;
+                    document.getElementById('calls-today').textContent = callStats.total;
+                    document.getElementById('calls-today').classList.add('live-update');
+                    setTimeout(() => document.getElementById('calls-today').classList.remove('live-update'), 1000);
+                }
+                
+                // Randomly change sentiment indicators
+                if (Math.random() > 0.9) {
+                    const sentiments = ['😊', '😐', '😠'];
+                    const sentimentElements = document.querySelectorAll('.sentiment-indicator');
+                    
+                    sentimentElements.forEach(element => {
+                        const randomSentiment = sentiments[Math.floor(Math.random() * sentiments.length)];
+                        element.textContent = randomSentiment;
+                    });
+                }
+                
+            }, 1000);
+        }
+        
+        // Helper functions
+        function showNotification(message, type = 'info') {
+            // In a real application, this would show a toast notification
+            // For demo, we'll use alert
+            console.log(`${type.toUpperCase()}: ${message}`);
+        }
+        
+        function updateKPICount(kpiId, newValue) {
+            const element = document.getElementById(kpiId);
+            if (element) {
+                element.textContent = newValue;
+                element.classList.add('live-update');
+                setTimeout(() => element.classList.remove('live-update'), 1000);
+            }
+        }
+        
+        // Action functions (called from buttons)
+        function viewCampaignAnalytics(id) {
+            const campaign = campaigns.find(c => c.id === id);
+            if (campaign) {
+                alert(`Viewing analytics for campaign: ${campaign.name}\n\nLeads: ${campaign.leads}\nConversions: ${campaign.converted}\nROI: ${campaign.roi}%\nRevenue: ₹${campaign.revenue.toLocaleString()}`);
+            }
+        }
+        
+        function editCampaign(id) {
+            const campaign = campaigns.find(c => c.id === id);
+            if (campaign) {
+                alert(`Editing campaign: ${campaign.name}\n\nThis would open an edit form in a real application.`);
+            }
+        }
+        
+        function configureAgent(id) {
+            const agent = agents.find(a => a.id === id);
+            if (agent) {
+                alert(`Configuring agent: ${agent.name}\n\nSpecialization: ${agent.specialization}\nStatus: ${agent.status}\nCalls Today: ${agent.callsToday}\nSuccess Rate: ${agent.successRate}%`);
+            }
+        }
+        
+        function toggleAgentStatus(id) {
+            const agent = agents.find(a => a.id === id);
+            if (agent) {
+                agent.status = agent.status === 'active' ? 'idle' : 'active';
+                loadAgents();
+                showNotification(`Agent ${agent.name} status changed to ${agent.status}`, 'success');
+            }
+        }
+        
+        function viewCustomer(id) {
+            const customer = customers.find(c => c.id === id);
+            if (customer) {
+                alert(`Customer Details:\n\nName: ${customer.name}\nContact: ${customer.contact}\nLast Interaction: ${customer.lastInteraction}\nStatus: ${customer.status}\nAI Agent: ${customer.agent}\nCall Status: ${customer.callStatus}\nCampaign: ${customer.campaign}`);
+            }
+        }
+        
+        function callCustomer(id) {
+            const customer = customers.find(c => c.id === id);
+            if (customer) {
+                showNotification(`Initiating call to ${customer.name} at ${customer.contact}`, 'info');
+                // In a real application, this would initiate a call
+            }
+        }
+        
+        function editCustomer(id) {
+            const customer = customers.find(c => c.id === id);
+            if (customer) {
+                alert(`Editing customer: ${customer.name}\n\nThis would open an edit form in a real application.`);
+            }
+        }
+        
+        function downloadReport(type, title) {
+            showNotification(`Downloading ${title} (${type.toUpperCase()})...`, 'info');
+            
+            // Simulate download delay
+            setTimeout(() => {
+                showNotification(`${title} downloaded successfully!`, 'success');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
